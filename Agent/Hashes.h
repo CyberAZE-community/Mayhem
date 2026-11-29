@@ -12,6 +12,7 @@
 #define H_Process32Next			0xDFC29499
 #define H_CreateProcessA		0x4D5F406E
 #define H_CreatePipe			0xD9EA4301
+#define H_SetHandleInformation		0xA59CC2C9
 #define H_ReadFile			0x6D0D0E8F
 #define H_WriteFile			0xA2DB925B
 #define H_CloseHandle			0xE288B704
