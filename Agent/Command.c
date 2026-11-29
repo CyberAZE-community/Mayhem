@@ -68,8 +68,10 @@ UINT32 DetectEndianness(PVOID Buffer, UINT32 Size){
 }
 
 static int Append(char *buf, int cap, int pos, LPCSTR fmt, ...){
-    if (pos < 0 || pos >= cap)
-        return cap;
+    if (cap <= 1)
+        return 0;
+    if (pos < 0 || pos >= cap - 1)
+        return cap - 1;
 
     va_list ap;
     va_start(ap, fmt);
@@ -77,7 +79,7 @@ static int Append(char *buf, int cap, int pos, LPCSTR fmt, ...){
     va_end(ap);
 
     if (n < 0 || n >= cap - pos)
-        return cap;
+        return cap - 1;
 
     return pos + n;
 }
@@ -218,7 +220,7 @@ VOID CommandUpload(PTASK_PARSER Parser){
         return;
     }
 
-    if (!pWrite(hFile, content, fileSize, &written, NULL)){
+    if (!pWrite(hFile, content, fileSize, &written, NULL) || written != fileSize){
         pClose(hFile);
         SendText("upload: write failed");
         return;
@@ -285,7 +287,7 @@ VOID CommandDownload(PTASK_PARSER Parser){
     }
 
     DWORD dwRead  = 0;
-    if (!pRead(hFile, fileBuf, fSize, &dwRead, NULL)){
+    if (!pRead(hFile, fileBuf, fSize, &dwRead, NULL) || dwRead != fSize){
         pClose(hFile);
         pFree(fileBuf);
         SendText("download: read failed");
@@ -1085,12 +1087,16 @@ VOID CommandDispatcher(VOID){
                 if (cmd == COMMAND_NO_JOB)
                     break;
 
+                BOOL found = FALSE;
                 for (UINT32 i = 0; i < COMMAND_COUNT; i++){
                     if (CommandTable[i].ID == cmd){
                         CommandTable[i].Function(&Task);
+                        found = TRUE;
                         break;
                     }
                 }
+                if (!found)
+                    SendText("unknown command");
             }
         }
 

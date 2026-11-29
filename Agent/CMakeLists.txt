@@ -17,7 +17,3 @@ add_executable(mayo WIN32
 )
 
 target_link_libraries(mayo winhttp iphlpapi)
-
-if (CMAKE_C_COMPILER MATCHES "mingw")
-    target_link_options(mayo PRIVATE -mwindows)
-endif()
