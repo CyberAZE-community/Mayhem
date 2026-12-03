@@ -1,6 +1,7 @@
 import base64
 import json
 import struct
+import time
 import uuid
 import random
 import string
@@ -227,13 +228,11 @@ class AgentType:
             )
         )
 
-        while ( True ):
-            if RandID in self._current_data:
-                Tasks = self._current_data[ RandID ]
-                del self._current_data[ RandID ]
-                break
-            else:
-                continue
+        while RandID not in self._current_data:
+            time.sleep( 0.05 )
+
+        Tasks = self._current_data[ RandID ]
+        del self._current_data[ RandID ]
 
         return Tasks
 
