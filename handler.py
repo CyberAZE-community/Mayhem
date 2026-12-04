@@ -305,7 +305,7 @@ class Mayhem(AgentType):
                 elif RegisterInfo[ "OS Arch" ] == 6:
                     RegisterInfo[ "OS Arch" ] = "Itanium-based"
                 else:
-                    RegisterInfo[ "OS Arch" ] = "Unknown (" + RegisterInfo[ "OS Arch" ] + ")"
+                    RegisterInfo[ "OS Arch" ] = f"Unknown ({RegisterInfo['OS Arch']})"
 
             # Process Arch
                 if RegisterInfo[ "Process Arch" ] == 5:
