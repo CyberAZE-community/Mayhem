@@ -353,7 +353,7 @@ class Mayhem(AgentType):
                 self.console_message(AgentID, "Done", "Recieved Output:", Output)
 
             elif Command == COMMAND_DOWNLOAD:
-                FileName = response_parser.parse_str()
+                FileName = response_parser.parse_bytes().decode("utf-8", "replace")
                 FileContent = response_parser.parse_bytes()
                 print(f"Download: {FileName} ({len(FileContent)} bytes)")
                 self.console_message(AgentID, "Done", f"Downloaded {FileName}", f"{len(FileContent)} bytes")

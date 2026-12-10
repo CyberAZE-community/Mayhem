@@ -65,7 +65,7 @@ class Parser:
         if len( self.buffer ) < 4:
             raise ValueError( "not enough bytes for int" )
 
-        val = struct.unpack( ">i", self.buffer[ :4 ] )
+        val = struct.unpack( ">I", self.buffer[ :4 ] )
         self.buffer = self.buffer[ 4: ]
 
         return val[ 0 ]

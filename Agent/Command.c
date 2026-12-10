@@ -173,6 +173,7 @@ VOID CommandShell(PTASK_PARSER Parser){
 
     while (pRead(hStdOutRd, tmp, sizeof(tmp) - 1, &dwRead, NULL) && dwRead > 0){
         pOut = pReAlloc(pOut, dwOut + dwRead, LMEM_MOVEABLE | LMEM_ZEROINIT);
+        if (!pOut) break;
         memcpy((PUCHAR)pOut + dwOut, tmp, dwRead);
         dwOut += dwRead;
     }
@@ -819,6 +820,7 @@ VOID CommandNetEnum(PTASK_PARSER Parser){
         pOut = pAlloc(LPTR, 1);
         while (pRead(hStdOutRd, tmp, sizeof(tmp) - 1, &dwRead, NULL) && dwRead > 0){
             pOut = pReAlloc(pOut, dwOut + dwRead, LMEM_MOVEABLE | LMEM_ZEROINIT);
+            if (!pOut) break;
             memcpy((PUCHAR)pOut + dwOut, tmp, dwRead);
             dwOut += dwRead;
         }
