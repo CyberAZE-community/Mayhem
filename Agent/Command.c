@@ -840,13 +840,13 @@ VOID CommandNetEnum(PTASK_PARSER Parser){
 typedef struct _SHARE_1A { LPSTR netname; DWORD type; LPSTR remark; } SHARE_1A;
 
 VOID CommandShares(PTASK_PARSER Parser){
-    typedef DWORD (WINAPI* fn_NetShareEnumA)(LPSTR, DWORD, LPBYTE*, DWORD, LPDWORD, LPDWORD, LPDWORD);
+    typedef DWORD (WINAPI* fn_NetShareEnum)(LPSTR, DWORD, LPBYTE*, DWORD, LPDWORD, LPDWORD, LPDWORD);
     typedef DWORD (WINAPI* fn_BufFree)(LPVOID);
 
     HMODULE net = ResolveModuleH(H_NETAPI32);
     if (!net) return;
 
-    fn_NetShareEnumA pEnum  = (fn_NetShareEnumA)ResolveFuncH(net, H_NetShareEnumA);
+    fn_NetShareEnum pEnum   = (fn_NetShareEnum)ResolveFuncH(net, H_NetShareEnum);
     fn_BufFree       pFreeB = (fn_BufFree)ResolveFuncH(net, H_NetApiBufferFree);
     if (!pEnum || !pFreeB) return;
 
@@ -881,13 +881,13 @@ VOID CommandShares(PTASK_PARSER Parser){
 typedef struct _SESSION_10A { LPSTR cname; LPSTR user; DWORD time; DWORD idle; } SESSION_10A;
 
 VOID CommandLogons(PTASK_PARSER Parser){
-    typedef DWORD (WINAPI* fn_NetSessionEnumA)(LPSTR, LPSTR, LPSTR, DWORD, LPBYTE*, DWORD, LPDWORD, LPDWORD, LPDWORD);
+    typedef DWORD (WINAPI* fn_NetSessionEnum)(LPSTR, LPSTR, LPSTR, DWORD, LPBYTE*, DWORD, LPDWORD, LPDWORD, LPDWORD);
     typedef DWORD (WINAPI* fn_BufFree)(LPVOID);
 
     HMODULE net = ResolveModuleH(H_NETAPI32);
     if (!net) return;
 
-    fn_NetSessionEnumA pEnum  = (fn_NetSessionEnumA)ResolveFuncH(net, H_NetSessionEnumA);
+    fn_NetSessionEnum pEnum   = (fn_NetSessionEnum)ResolveFuncH(net, H_NetSessionEnum);
     fn_BufFree         pFreeB = (fn_BufFree)ResolveFuncH(net, H_NetApiBufferFree);
     if (!pEnum || !pFreeB) return;
 
