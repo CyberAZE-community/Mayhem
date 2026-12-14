@@ -53,8 +53,8 @@
 
 #define H_NETAPI32			0xCE87FB51
 #define H_PSAPI				0xBE045658
-#define H_NetShareEnumA			0x3BED3FA1
-#define H_NetSessionEnumA		0x69420E88
+#define H_NetShareEnum			0xB31E80D4
+#define H_NetSessionEnum		0x705B4351
 #define H_NetApiBufferFree		0x46FDDD9E
 #define H_EnumDeviceDrivers		0x45E078F5
 #define H_GetDeviceDriverBaseNameA	0x835E1EFA

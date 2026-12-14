@@ -1,4 +1,5 @@
 #include "Resolve.h"
+#include "Hashes.h"
 #include <ctype.h>
 #include <string.h>
 
@@ -137,6 +138,13 @@ FARPROC ResolveFuncH(HMODULE hMod, DWORD hash) {
 			strcat(dll, ".dll");
 
 			HMODULE t = ResolveModuleName(dll);
+			if (!t){
+				typedef HMODULE (WINAPI* fn_LoadLibraryA)(LPCSTR);
+				HMODULE k32 = ResolveModuleH(H_KERNEL32);
+				fn_LoadLibraryA pLoad = k32 ? (fn_LoadLibraryA)ResolveFuncH(k32, H_LoadLibraryA) : NULL;
+				if (pLoad)
+					t = pLoad(dll);
+			}
 			return t ? (FARPROC)FindExportName(t, dot + 1) : NULL;
 		}
 		return (FARPROC)(base + rva);
