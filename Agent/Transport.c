@@ -196,6 +196,7 @@ PUCHAR FetchPayload(LPCWSTR Endpoint, PDWORD OutLen) {
 
     DWORD  bufCap = 0x10000;
     PUCHAR buf    = (PUCHAR)pAlloc(LPTR, bufCap);
+    if (!buf) { pCloseH(hConnect); pCloseH(hSession); return NULL; }
     DWORD  total  = 0;
     UCHAR  tmp[4096];
 

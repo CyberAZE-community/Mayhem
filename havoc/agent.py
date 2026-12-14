@@ -77,9 +77,6 @@ class Parser:
 
         length = self.parse_int()
 
-        if length < 0:
-            raise ValueError( "negative length" )
-
         if length > len( self.buffer ):
             raise ValueError( "length exceeds remaining buffer" )
 
@@ -155,14 +152,16 @@ class AgentType:
         for cmd in self.Commands:
             if arguments[ "Command" ] == cmd.Name:
                 return cmd.job_generate( arguments )
-                
+
+        return b""
+
     def generate( self, config: dict ) -> None:
         pass
 
     def download_file( self, agent_id: str, file_name: str, size: int, content: str ) -> None:
         ContentB64 = base64.b64encode( content.encode( 'utf-8' ) ).decode( 'utf-8' )
 
-        self._Service_instance.Socket.send( 
+        self._Service_instance.send( 
             json.dumps( 
                 {
                     "Head": {
@@ -186,7 +185,7 @@ class AgentType:
 
     def console_message( self, agent_id: str, type: str, message: str, output: str ) -> None:
         
-        self._Service_instance.Socket.send(
+        self._Service_instance.send(
             json.dumps(
                 {
                     "Head": {
@@ -212,7 +211,7 @@ class AgentType:
         RandID : str   = ''.join(random.choice(string.ascii_uppercase + string.ascii_lowercase + string.digits) for _ in range(6))
         Tasks  : bytes = b''
 
-        self._Service_instance.Socket.send(
+        self._Service_instance.send(
             json.dumps(
                 {
                     "Head": {
@@ -228,7 +227,10 @@ class AgentType:
             )
         )
 
+        deadline = time.time() + 10
         while RandID not in self._current_data:
+            if time.time() > deadline:
+                return b""
             time.sleep( 0.05 )
 
         Tasks = self._current_data[ RandID ]
@@ -237,7 +239,7 @@ class AgentType:
         return Tasks
 
     def register( self, agent_header: dict, register_info: dict ):
-        self._Service_instance.Socket.send(
+        self._Service_instance.send(
             json.dumps(
                 {
                     "Head": {
@@ -259,7 +261,7 @@ class AgentType:
 
     def builder_send_message(self, client_id: str, msg_type: str, message: str):
 
-        self._Service_instance.Socket.send(
+        self._Service_instance.send(
             json.dumps(
                 {
                     "Head": {
@@ -281,7 +283,7 @@ class AgentType:
 
     def builder_send_payload( self, client_id: str, filename: str, payload: bytes ):
 
-        self._Service_instance.Socket.send(
+        self._Service_instance.send(
             json.dumps(
                 build_request("Agent", {
                     "ClientID": client_id,

@@ -440,9 +440,10 @@ VOID CommandInjectDLL(PTASK_PARSER Parser){
                 if (pFirst(hSnap, &pe)) {
                     do {
                         BOOL match = TRUE;
-                        for (int k = 0; nameBuf[k]; k++) {
+                        for (int k = 0; nameBuf[k] || pe.szExeFile[k]; k++) {
                             CHAR a = nameBuf[k];
                             CHAR b = pe.szExeFile[k];
+                            if (!a || !b) { match = FALSE; break; }
                             if (a >= 'A' && a <= 'Z') a += 32;
                             if (b >= 'A' && b <= 'Z') b += 32;
                             if (a != b) { match = FALSE; break; }

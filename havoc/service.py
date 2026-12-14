@@ -2,7 +2,7 @@ import base64
 
 from havoc.agent import AgentType
 from havoc.externalc2 import ExternalC2
-from threading import Thread
+from threading import Thread, Lock
 
 import websocket
 import json
@@ -40,6 +40,7 @@ class HavocService:
         else:
             print("[!] password not specified.")
 
+        self._send_lock = Lock()
         self.Socket = websocket.WebSocketApp(
             endpoint,
             on_error=self.__ws_on_error,
@@ -57,6 +58,10 @@ class HavocService:
 
         return
 
+    def send( self, data ):
+        with self._send_lock:
+            self.Socket.send( data )
+
     def __ws_on_error(self, wsapp, error):
         print("[-] Websocket error:", error)
 
@@ -70,7 +75,7 @@ class HavocService:
             sort_keys=True
         )
 
-        socket.send( request )
+        self.send( request )
         return
 
     def __ws_on_message( self, ws, data ):
@@ -102,7 +107,7 @@ class HavocService:
                 sort_keys=True
             )
 
-            self.Socket.send( request )
+            self.send( request )
         else:
             print( "[!] Agent already registered" )
 
@@ -122,7 +127,7 @@ class HavocService:
                 sort_keys=True
             )
 
-            self.Socket.send(request)
+            self.send(request)
         else:
             print( "[-] External C2 already registered" )
 
@@ -158,14 +163,14 @@ class HavocService:
                         elif data[ "Body" ][ "Task" ] == "Add":
                             data[ "Body" ][ "Command" ] = base64.b64encode( self.RegisteredAgent.task_prepare( data[ 'Body' ][ 'Command' ] ) ).decode( 'utf-8' )
 
-                        self.Socket.send( json.dumps( data ) )
+                        self.send( json.dumps( data ) )
 
                     case "AgentResponse":
                     
                         agent_response = self.RegisteredAgent.response( data[ "Body" ] )
                         data[ "Body" ][ "Response" ] = base64.b64encode( agent_response ).decode( 'utf-8' )
                         
-                        self.Socket.send( json.dumps( data ) )
+                        self.send( json.dumps( data ) )
 
                     case "AgentBuild":
 
