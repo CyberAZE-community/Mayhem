@@ -26,8 +26,8 @@ static BOOL ReadSsn(PBYTE p, PDWORD ssn) {
 }
 
 static int CmpAddr(const void *a, const void *b) {
-	PBYTE x = ((SYSSTUB*)a)->addr;
-	PBYTE y = ((SYSSTUB*)b)->addr;
+	UINT_PTR x = (UINT_PTR)((SYSSTUB*)a)->addr;
+	UINT_PTR y = (UINT_PTR)((SYSSTUB*)b)->addr;
 	return (x < y) ? -1 : (x > y);
 }
 

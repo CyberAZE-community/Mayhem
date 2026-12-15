@@ -235,14 +235,18 @@ class Mayhem(AgentType):
         self.builder_send_message( config[ 'ClientID' ], "Info", f"Options Config: {config['Options']}" )
         self.builder_send_message( config[ 'ClientID' ], "Info", f"Agent Config: {config['Config']}" )
 
-        os.system("cd Agent && cmake . && make")
+        rc = os.system("cd Agent && cmake . && make")
+        if rc != 0:
+            self.builder_send_message( config[ 'ClientID' ], "Error", f"build failed: {rc}" )
+            return
 
-        data = open("./Agent/mayo.exe", "rb").read()
+        with open("./Agent/mayo.exe", "rb") as f:
+            data = f.read()
 
         self.builder_send_payload( config[ 'ClientID' ], self.Name + ".exe", data)
 
     def download_bytes(self, agent_id: str, file_name: str, content: bytes) -> None:
-        self._Service_instance.Socket.send(
+        self._Service_instance.send(
             json.dumps(
                 {
                     "Head": {
@@ -353,7 +357,7 @@ class Mayhem(AgentType):
                 self.console_message(AgentID, "Done", "Recieved Output:", Output)
 
             elif Command == COMMAND_DOWNLOAD:
-                FileName = response_parser.parse_str()
+                FileName = response_parser.parse_bytes().decode("utf-8", "replace")
                 FileContent = response_parser.parse_bytes()
                 print(f"Download: {FileName} ({len(FileContent)} bytes)")
                 self.console_message(AgentID, "Done", f"Downloaded {FileName}", f"{len(FileContent)} bytes")

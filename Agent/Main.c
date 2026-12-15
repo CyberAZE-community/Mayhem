@@ -6,7 +6,6 @@
 #include "Evasion.h"
 #include "Syscall.h"
 #include "Unhook.h"
-#include <stdio.h>
 #include <iptypes.h>
 #include <iphlpapi.h>
 #include <winternl.h>
