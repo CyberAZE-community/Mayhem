@@ -36,6 +36,7 @@
 #define H_VirtualAllocEx		0x66E2C7CE
 #define H_VirtualProtect		0xB40194F8
 #define H_VirtualAlloc			0xF625556A
+#define H_VirtualFree			0xE2CA922F
 #define H_WriteProcessMemory		0xBADBB20B
 #define H_CreateRemoteThread		0x95FEA306
 #define H_GetNativeSystemInfo		0x90A26E0F

