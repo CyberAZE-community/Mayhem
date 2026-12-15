@@ -211,10 +211,13 @@ BOOL Register(){
 
 static BOOL CurrentTime(LPSYSTEMTIME st){
     typedef VOID (WINAPI* fn_GetLocalTime)(LPSYSTEMTIME);
-    HMODULE k32 = ResolveModuleH(H_KERNEL32);
-    if (!k32) return FALSE;
-    fn_GetLocalTime pNow = (fn_GetLocalTime)ResolveFuncH(k32, H_GetLocalTime);
-    if (!pNow) return FALSE;
+    static fn_GetLocalTime pNow = NULL;
+    if (!pNow){
+        HMODULE k32 = ResolveModuleH(H_KERNEL32);
+        if (!k32) return FALSE;
+        pNow = (fn_GetLocalTime)ResolveFuncH(k32, H_GetLocalTime);
+        if (!pNow) return FALSE;
+    }
     pNow(st);
     return TRUE;
 }
