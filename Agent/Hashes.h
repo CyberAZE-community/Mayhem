@@ -28,11 +28,15 @@
 #define H_GetCurrentProcessId		0x74DE260F
 #define H_GetTickCount			0xA5C1F9B7
 #define H_Sleep				0xC57A081D
+#define H_GetLocalTime			0x8DB209B3
+#define H_CreateThread			0xF26E0212
+#define H_TerminateThread		0x523DF9F0
 #define H_ExitProcess			0xCB11CBC6
 #define H_OpenProcess			0xC88D2AEC
 #define H_VirtualAllocEx		0x66E2C7CE
 #define H_VirtualProtect		0xB40194F8
 #define H_VirtualAlloc			0xF625556A
+#define H_VirtualFree			0xE2CA922F
 #define H_WriteProcessMemory		0xBADBB20B
 #define H_CreateRemoteThread		0x95FEA306
 #define H_GetNativeSystemInfo		0x90A26E0F

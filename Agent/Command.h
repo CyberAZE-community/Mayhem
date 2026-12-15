@@ -19,6 +19,10 @@
 #define COMMAND_SHARES      0x15B
 #define COMMAND_LOGONS      0x15C
 #define COMMAND_AVENUM      0x15D
+#define COMMAND_SLEEP       0x15E
+#define COMMAND_JOBLIST     0x15F
+#define COMMAND_JOBKILL     0x160
+#define COMMAND_STAGE       0x161
 
 #define ENDIAN_BIG      0
 #define ENDIAN_LITTLE   1
@@ -56,5 +60,12 @@ VOID    CommandNetEnum(PTASK_PARSER Parser);
 VOID    CommandShares(PTASK_PARSER Parser);
 VOID    CommandLogons(PTASK_PARSER Parser);
 VOID    CommandAvEnum(PTASK_PARSER Parser);
+VOID    CommandSleep(PTASK_PARSER Parser);
+VOID    CommandJobList(PTASK_PARSER Parser);
+VOID    CommandJobKill(PTASK_PARSER Parser);
+VOID    CommandStage(PTASK_PARSER Parser);
+
+BOOL    BeaconAllowed(VOID);
+BOOL    KillDatePassed(VOID);
 
 #endif
